@@ -1,0 +1,64 @@
+﻿@model Todos.Models.Todo
+@using Todos.Enumes
+
+@{
+    ViewData["Title"] = "Supprimer la Tâche";
+}
+
+<h2>@ViewData["Title"]</h2>
+<hr />
+
+<h3 class="text-danger">Êtes-vous sûr de vouloir supprimer cette tâche ?</h3>
+
+<div class="alert alert-warning">
+    <p><strong>Cette action est irréversible !</strong></p>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <h5 class="card-title">@Model.libelle</h5>
+
+        <dl class="row">
+            <dt class="col-sm-3">Description</dt>
+            <dd class="col-sm-9">@Model.description</dd>
+
+            <dt class="col-sm-3">Date Limite</dt>
+            <dd class="col-sm-9">@Model.datalimite.ToString("dd/MM/yyyy")</dd>
+
+            <dt class="col-sm-3">Statut</dt>
+            <dd class="col-sm-9">
+                
+                @switch (Model.statut)
+                {
+                    case State.TODO:
+                     
+                        <span class="badge bg-warning">À faire</span>
+                        break;
+                    case State.DOING:
+
+                       
+                        <span class="badge bg-info">En cours</span>
+                        break;
+                    case State.DONE:
+
+                        <span class="badge bg-success">Terminé</span>
+                        break;
+                }
+            </dd>
+        </dl>
+    </div>
+</div>
+
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="Id" />
+
+    <div class="form-group">
+        <button type="submit" class="btn btn-danger">
+            <i class="bi bi-trash"></i> Oui, Supprimer
+        </button>
+        <a asp-action="Index" class="btn btn-secondary">
+            <i class="bi bi-x-circle"></i> Annuler
+        </a>
+    </div>
+</form>

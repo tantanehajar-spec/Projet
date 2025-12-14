@@ -1,0 +1,150 @@
+﻿@using Todos.Enumes
+@{
+    ViewData["Title"] = "Liste des Tâches";
+}
+
+<div class="container mt-4">
+    <h2>@ViewData["Title"]</h2>
+
+  
+    <div class="mb-4">
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            <a asp-action="Index" asp-route-filter="all"
+               class="btn @(ViewBag.CurrentFilter == "all" || string.IsNullOrEmpty(ViewBag.CurrentFilter) ? "btn-primary" : "btn-outline-primary")">
+                Tous
+            </a>
+            <a asp-action="Index" asp-route-filter="TODO"
+               class="btn @(ViewBag.CurrentFilter == "TODO" ? "btn-warning" : "btn-outline-warning")">
+                À faire
+            </a>
+            <a asp-action="Index" asp-route-filter="DOING"
+               class="btn @(ViewBag.CurrentFilter == "DOING" ? "btn-info" : "btn-outline-info")">
+                En cours
+            </a>
+            <a asp-action="Index" asp-route-filter="DONE"
+               class="btn @(ViewBag.CurrentFilter == "DONE" ? "btn-success" : "btn-outline-success")">
+                Terminé
+            </a>
+        </div>
+
+        <div class="alert alert-light border">
+            <strong>Total:</strong> @ViewBag.count tâche(s)
+            @if (!string.IsNullOrEmpty(ViewBag.CurrentFilter) && ViewBag.CurrentFilter != "all")
+            {
+                <span class="ms-2">
+                    (Filtré: <strong>@ViewBag.CurrentFilter</strong>)
+                </span>
+            }
+        </div>
+    </div>
+
+   
+    @if (ViewBag.Todos != null && ((List<Todo>)ViewBag.Todos).Count > 0)
+    {
+        <div class="table-responsive">
+            <table class="table table-hover table-bordered">
+                <thead class="table-light">
+                    <tr>
+                        <th width="60">ID</th>
+                        <th>Libellé</th>
+                        <th>Description</th>
+                        <th width="120">Date Limite</th>
+                        <th width="120">Statut</th>
+                        <th width="180" class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var todo in ViewBag.Todos)
+                    {
+                        var isOverdue = todo.datalimite < DateTime.Today && todo.statut != State.DONE;
+
+                        <tr class="@(isOverdue ? "table-danger" : "")">
+                            <td class="fw-bold">@todo.Id</td>
+                            <td>@todo.libelle</td>
+                            <td>@todo.description</td>
+                            <td>
+                                <span class="@(isOverdue ? "text-danger fw-bold" : "")">
+                                    @todo.datalimite.ToString("dd/MM/yyyy")
+                                </span>
+                                @if (isOverdue)
+                                {
+                                    <div class="badge bg-danger">En retard</div>
+                                }
+                            </td>
+                            <td>
+                                @if (todo.statut == State.TODO)
+                                {
+                                    <span class="badge bg-warning p-2">À faire</span>
+                                }
+                                else if (todo.statut == State.DOING)
+                                {
+                                    <span class="badge bg-info p-2">En cours</span>
+                                }
+                                else if (todo.statut == State.DONE)
+                                {
+                                    <span class="badge bg-success p-2">Terminé</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary p-2">@todo.statut</span>
+                                }
+                            </td>
+                            <td class="text-center">
+                                <div class="btn-group btn-group-sm" role="group">
+                                    <a asp-action="Edit" asp-route-id="@todo.Id"
+                                       class="btn btn-outline-primary" title="Modifier">
+                                        <i class="bi bi-pencil"></i> Modifier
+                                    </a>
+                                    <a asp-action="Delete" asp-route-id="@todo.Id"
+                                       class="btn btn-outline-danger" title="Supprimer">
+                                        <i class="bi bi-trash"></i> Supprimer
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info text-center py-4">
+            <i class="bi bi-info-circle display-4 mb-3"></i>
+            <h4>Aucune tâche trouvée</h4>
+            <p class="mb-0">
+                @if (!string.IsNullOrEmpty(ViewBag.CurrentFilter) && ViewBag.CurrentFilter != "all")
+                {
+                    <text>Aucune tâche avec le statut <strong>@ViewBag.CurrentFilter</strong>.</text>
+                }
+                else
+                {
+                    <text>Vous n'avez aucune tâche pour le moment.</text>
+                }
+            </p>
+        </div>
+    }
+
+   
+    <div class="mt-4">
+        <a asp-action="Add" class="btn btn-success btn-lg">
+            <i class="bi bi-plus-circle"></i> Nouvelle Tâche
+        </a>
+    </div>
+</div>
+
+
+<style>
+    .badge {
+        font-size: 0.85em;
+        min-width: 80px;
+    }
+    .btn-group .btn {
+        border-radius: 4px !important;
+        margin: 0 2px;
+    }
+    .table th {
+        font-weight: 600;
+        background-color: #f8f9fa;
+    }
+</style>
